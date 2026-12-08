@@ -2,6 +2,10 @@
 
 **When a person asks to be forgotten, is their data really gone?**
 
+**Live demo: [erasure-engine.onrender.com](https://erasure-engine.onrender.com)** (free hosting: the first visit
+after a quiet spell takes about a minute to wake up). The online demo uses SQLite and in-memory stand-ins
+for the three databases; the results below come from the real servers.
+
 A chatbot built on retrieval-augmented generation (RAG) keeps one patient's data in many places: a
 row in PostgreSQL, clinical notes in MongoDB, embedding vectors in a vector index, cached answers and
 summaries. India's DPDP Act, 2023 and GDPR Article 17 give every person the right to have all of it
