@@ -68,7 +68,7 @@ the test suite. To use the real PostgreSQL, pgvector and MongoDB servers (Docker
 
 ## Project
 
-DBMS course project at R. V. College of Engineering, Bengaluru (October 2026 onwards), being written
+DBMS course project at R. V. College of Engineering, Bengaluru (October to December 2026), being written
 up as a research paper (manuscript in preparation).
 
 - **Rakshita Patil:** the first-half prototype: the basic structure, schema, lineage tracking, the
