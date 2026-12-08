@@ -1,0 +1,11 @@
+subject_index,engine,ms
+0,legacy,1.2648339907173067
+0,new: log + purge + scan,2.959625009680167
+3,legacy,0.9366250014863908
+3,new: log + purge + scan,2.8680419927695766
+7,legacy,1.4499999961117283
+7,new: log + purge + scan,3.402332993573509
+12,legacy,1.4260829921113327
+12,new: log + purge + scan,3.390083002159372
+19,legacy,1.5351659967564046
+19,new: log + purge + scan,4.0492090047337115

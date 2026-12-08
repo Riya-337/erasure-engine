@@ -1,0 +1,2 @@
+patients,embedder,vectors_with_other_patient_cos_ge_0.99_%,ge_0.995_%,ge_0.999_%,max_cos_other_patient,example
+10000,minilm,10.00,0.61,0.00,0.9968,"Ananya G. E. Saxena vs Ananya G. F. Saxena: 0.9928"

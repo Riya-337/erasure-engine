@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifiable Right-to-Erasure</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --blue:#2563eb; --violet:#7c3aed; --cyan:#0891b2;
+    --good:#16a34a; --good-bg:#f0fdf4; --bad:#dc2626; --bad-bg:#fef2f2; --warn:#d97706; --warn-bg:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#0f172a;color:#fff;padding:20px 32px}
+  header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
+  header p{margin:4px 0 12px;color:#94a3b8;font-size:14px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:999px;padding:3px 12px;font-size:12.5px}
+  .pill b{color:#fff;font-weight:600}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;position:sticky;top:8px;z-index:5;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .tab{border:0;background:transparent;padding:9px 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:#475569;cursor:pointer}
+  .tab:hover{background:#f1f5f9}
+  .tab.on{background:#0f172a;color:#fff}
+  .tab small{display:block;font-weight:400;font-size:11.5px;opacity:.75}
+  .offpage{display:none !important}
+  .layout{display:grid;grid-template-columns:310px 1fr;gap:20px;padding:20px 32px 40px;max-width:1500px;margin:0 auto}
+  @media (max-width:1000px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  .step{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;margin:0 0 6px}
+  aside .card + .card{margin-top:16px}
+  select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  .btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin-top:10px;cursor:pointer;font:inherit;color:var(--ink);transition:all .15s}
+  .btn:hover:not(:disabled){border-color:#94a3b8;transform:translateY(-1px);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn b{display:block;font-size:14.5px}
+  .btn span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .btn.naive b{color:var(--bad)} .btn.soft b{color:var(--warn)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary span{color:#dbeafe}
+  .btn.primary:hover:not(:disabled){border-color:#1d4ed8;background:#1d4ed8}
+  .btn.ghost{text-align:center;color:var(--muted);font-size:13.5px;padding:9px}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid}
+  .stores{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  .stores i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  svg{width:100%;height:auto;display:block}
+  .colhead{font-size:11.5px;font-weight:700;letter-spacing:1px;fill:#94a3b8}
+  .node .card{fill:#fff;stroke:#cbd5e1;stroke-width:1.5;transition:fill .3s,stroke .3s}
+  .node.working .card{fill:var(--warn-bg);stroke:#f59e0b}
+  .node.clean .card{fill:var(--good-bg);stroke:var(--good)}
+  .node.leak .card{fill:var(--bad-bg);stroke:var(--bad)}
+  .node.ghost .card{fill:#f8fafc;stroke-dasharray:5 4}
+  .node .badge{font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+  .node .t1{font-size:13.5px;font-weight:700;fill:var(--ink)}
+  .node .t2{font-size:11.5px;fill:var(--muted)}
+  .node .st{font-size:11.5px;font-weight:600;fill:var(--muted);transition:fill .3s}
+  .node.working .st{fill:var(--warn)} .node.clean .st{fill:var(--good)} .node.leak .st{fill:var(--bad)}
+  .edge{fill:none;stroke:#cbd5e1;stroke-width:1.6;transition:opacity .4s}
+  .edge.ghost{stroke-dasharray:5 4}
+  .edge.faded{opacity:.25}
+  .banner{border-radius:12px;padding:13px 16px;font-size:14.5px;margin-top:14px;display:none;border:1px solid}
+  .banner.show{display:block}
+  .banner.bad{background:var(--bad-bg);border-color:#fecaca;color:#991b1b}
+  .banner.warn{background:var(--warn-bg);border-color:#fde68a;color:#92400e}
+  .banner.good{background:var(--good-bg);border-color:#bbf7d0;color:#166534}
+  .row2{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  .bar{display:grid;grid-template-columns:170px 1fr 190px;gap:14px;align-items:center;padding:7px 0}
+  .bar .name{font-weight:600;font-size:14px}
+  .track{height:16px;background:#eef2f7;border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:999px;background:var(--bad);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .fill.zero{background:var(--good)}
+  .bar .val{font-size:13.5px;color:var(--muted)} .bar .val b{color:var(--ink)}
+  @media (max-width:700px){.bar{grid-template-columns:1fr}}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:6px 0 14px}
+  .fact{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .fact small{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+  .fact b{font-size:16px}
+  .fact b.ok{color:var(--good)} .fact b.no{color:var(--bad)}
+  .hash{font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0f172a;color:#a7f3d0;border-radius:10px;padding:12px 14px;word-break:break-all}
+  .hashlabel{font-size:12px;color:var(--muted);margin:2px 0 6px}
+  .certactions{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:780px;margin:14px 0 4px}
+  .certactions .btn{margin-top:0;text-decoration:none}
+  @media (max-width:700px){.certactions{grid-template-columns:1fr}}
+  .dbtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .dbtab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .dbtab:hover{border-color:#94a3b8}
+  .dbtab.on{background:#0f172a;color:#fff;border-color:#0f172a}
+  .dbtab i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .dbtab small{opacity:.65;margin-left:6px}
+  .dbwrap{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:10px}
+  .dbwrap table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .dbwrap th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:7px 10px;font-weight:600;color:#334155;border-bottom:1px solid var(--line);white-space:nowrap}
+  .dbwrap td{padding:6px 10px;border-bottom:1px solid #eef2f7;white-space:nowrap;max-width:520px;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .dbwrap tr.flag td{background:var(--bad-bg);color:#991b1b}
+  .dbnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .chain{margin-top:14px;display:none}
+  .chain.show{display:block}
+  .chainrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;margin-top:8px;font-size:14px}
+  .chainrow.ok{background:var(--good-bg);color:#166534}
+  .chainrow.no{background:var(--bad-bg);color:#991b1b;font-weight:600}
+  .err{background:var(--bad-bg);color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:none}
+  .err.show{display:block}
+  .hidden{display:none}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 0 28px}
+  /* ---- animated concurrency / crash tests ---- */
+  .an-wrap{position:relative;margin-top:12px;border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:#fcfcfd;overflow:hidden}
+  .an-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .an-badge{font:600 12.5px ui-monospace,Menlo,monospace;padding:4px 10px;border-radius:999px;background:#eef2f6;color:#344054;transition:all .3s}
+  .an-badge.run{background:#fef0c7;color:#93370d}.an-badge.bad{background:#fee4e2;color:#b42318}.an-badge.ok{background:#d1fadf;color:#05603a}
+  .an-msg{min-height:44px;padding:10px 12px;border-radius:10px;background:#f2f4f7;font-size:14.5px;line-height:1.5;margin-bottom:12px;transition:background .3s}
+  .an-msg.bad{background:#fef3f2}.an-msg.ok{background:#ecfdf3}.an-msg.wait{background:#fffaeb}
+  .an-grid{display:grid;grid-template-columns:1fr 250px;gap:14px}
+  @media (max-width:900px){.an-grid{grid-template-columns:1fr}}
+  .an-stores{display:flex;flex-direction:column;gap:8px}
+  .an-store{border:1px dashed #d0d5dd;border-radius:10px;padding:8px}
+  .an-store h4{margin:0 0 6px;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:#475467}
+  .an-cards{display:flex;flex-wrap:wrap;gap:6px}
+  .an-card{position:relative;min-width:120px;padding:7px 9px;border-radius:8px;font-size:12px;border:2px solid transparent;transition:all .45s}
+  .an-card b{display:block;font-size:12.5px}
+  .an-card.pg{background:#eff4ff;border-color:#84adff}.an-card.mongo{background:#ecfdf3;border-color:#6ce9a6}.an-card.vector{background:#fff6ed;border-color:#fdb022}
+  .an-card.active{transform:scale(1.07);box-shadow:0 0 0 3px #f79009}
+  .an-card.gone{opacity:.35;filter:grayscale(1);text-decoration:line-through}
+  .an-card .tag{position:absolute;top:-9px;right:-6px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;background:#101828;color:#fff;opacity:0;transition:opacity .3s}
+  .an-card .tag.show{opacity:1}
+  .an-todo{border:1px solid #e4e7ec;border-radius:10px;padding:8px;background:#fff}
+  .an-todo h4{margin:0 0 6px;font:600 12.5px ui-monospace,Menlo,monospace;color:#475467}
+  .an-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 4px;border-radius:6px;opacity:0;transform:translateX(10px);transition:all .3s}
+  .an-row.show{opacity:1;transform:none}.an-row.risky{background:#fffaeb}
+  .an-box{width:16px;height:16px;border-radius:4px;border:2px solid #98a2b3;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:all .3s;flex:none}
+  .an-box.on{background:#12b76a;border-color:#12b76a}
+  .an-crash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(217,45,32,.0);pointer-events:none;transition:background .25s}
+  .an-crash span{font:800 40px system-ui;color:#fff;letter-spacing:2px;opacity:0;transform:scale(.6);transition:all .25s;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  .an-crash.on{background:rgba(217,45,32,.78)}.an-crash.on span{opacity:1;transform:scale(1)}
+  .an-shake{animation:anShake .45s}
+  @keyframes anShake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .an-stamp{display:inline-block;margin-top:10px;padding:8px 16px;border:3px solid #12b76a;color:#05603a;border-radius:10px;font:800 18px system-ui;letter-spacing:1px;transform:rotate(-4deg) scale(.4);opacity:0;transition:all .4s}
+  .an-stamp.show{opacity:1;transform:rotate(-4deg) scale(1)}.an-stamp.bad{border-color:#d92d20;color:#b42318}
+  .an-replay{margin-left:auto;font:600 12.5px system-ui;border:1px solid #d0d5dd;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .an-lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:900px){.an-lanes{grid-template-columns:1fr}}
+  .an-lane{border:1px solid #e4e7ec;border-radius:10px;padding:10px;background:#fff;min-height:150px}
+  .an-lane h4{margin:0 0 8px;font-size:13px}
+  .an-txn{height:30px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font:600 12.5px ui-monospace,Menlo,monospace;background:#f2f4f7;color:#667085;transition:all .4s}
+  .an-txn.open{background:#fee4e2;color:#b42318;animation:anPulse 1.2s infinite}
+  .an-txn.closed{background:#d1fadf;color:#05603a;animation:none}
+  @keyframes anPulse{50%{box-shadow:0 0 0 6px rgba(240,68,56,.18)}}
+  .an-steps{list-style:none;margin:0;padding:0;font-size:13px}
+  .an-steps li{padding:5px 8px;margin-bottom:5px;border-radius:7px;background:#f2f4f7;opacity:.35;transition:all .35s}
+  .an-steps li.now{opacity:1;background:#fef0c7;font-weight:600}.an-steps li.done{opacity:1}
+  .an-steps li.bad{opacity:1;background:#fee4e2;color:#b42318;font-weight:600}.an-steps li.ok{opacity:1;background:#d1fadf;color:#05603a;font-weight:600}
+  .an-disk{margin-top:12px;border:1px solid #e4e7ec;border-radius:10px;padding:10px;background:#0f172a;color:#cbd5e1}
+  .an-disk h4{margin:0 0 8px;font:600 12.5px system-ui;color:#e2e8f0}
+  .an-pages{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .an-page{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:5px;padding:8px;border:1px solid #334155;border-radius:8px;min-width:270px;transition:opacity .4s}
+  .an-page .lbl{grid-column:1/-1;font:600 11px system-ui;color:#94a3b8}
+  .an-cell{font:12px ui-monospace,Menlo,monospace;padding:5px 7px;border-radius:5px;background:#1e293b;color:#cbd5e1;transition:all .4s}
+  .an-cell.dead{background:#7a271a;color:#fecdca;text-decoration:line-through}
+  .an-cell.hit{background:#d92d20;color:#fff;box-shadow:0 0 0 2px #fda29b;text-decoration:none}
+  .an-arrow{font-size:22px;color:#94a3b8}
+  .an-hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Verifiable Right-to-Erasure</h1>
+  <p>One patient asks to be forgotten. Is their data really gone? Lineage-driven erasure across PostgreSQL, MongoDB and a vector index.</p>
+  <div class="pills" id="pills"></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <p class="step">Data source</p>
+      <h2>Which dataset?</h2>
+      <select id="dataset"></select>
+      <p class="hint" id="dsnote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <p class="step">Step 1</p>
+      <h2>Who asks to be forgotten?</h2>
+      <p class="hint" id="ptnote">Synthetic hospital patients only.</p>
+      <select id="patient"></select>
+    </div>
+    <div class="card">
+      <p class="step">Step 2</p>
+      <h2>Delete their data</h2>
+      <p class="hint">Try each method on the same patient and compare.</p>
+      <button class="btn naive" data-s="naive"><b>1. Naive DELETE</b><span>Remove the table row only</span></button>
+      <button class="btn soft" data-s="soft"><b>2. Soft delete</b><span>Delete known notes, hide the vectors</span></button>
+      <button class="btn primary" data-s="lineage"><b>3. Lineage + hard delete</b><span>Follow every copy, remove, verify, certify</span></button>
+      <button class="btn ghost" id="compare">Compare all three at once</button>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+  </aside>
+
+  <main>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-page="erase">1. Erasure demo<small>graph · results · certificate</small></button>
+      <button class="tab" data-page="disk">2. Disk &amp; SQL<small>raw pages · recursive query</small></button>
+      <button class="tab" data-page="tests">3. Concurrency &amp; crash<small>MVCC · recovery</small></button>
+      <button class="tab" data-page="sched">4. Scheduler<small>legal deadlines</small></button>
+      <button class="tab" data-page="db">5. Database viewer<small>live tables</small></button>
+      <button class="tab" data-page="results">6. Research results<small>measured numbers</small></button>
+    </nav>
+    <div class="err" id="err"></div>
+
+    <div class="card">
+      <h2>Where this person's data lives</h2>
+      <p class="hint">Each box is one stored item. Arrows mean "was created from". A plain DELETE only sees the first box.</p>
+      <div class="stores">
+        <span><i style="background:var(--blue)"></i>PostgreSQL</span>
+        <span><i style="background:var(--violet)"></i>MongoDB</span>
+        <span><i style="background:var(--cyan)"></i>Vector index</span>
+      </div>
+      <div class="legend">
+        <span><i style="border-color:#cbd5e1;background:#fff"></i>stored</span>
+        <span><i style="border-color:var(--good);background:var(--good-bg)"></i>gone, nothing found</span>
+        <span><i style="border-color:var(--bad);background:var(--bad-bg)"></i>still leaves a trace</span>
+        <span><i style="border-color:#cbd5e1;background:#f8fafc;border-style:dashed"></i>another patient's data</span>
+      </div>
+      <svg id="graph" viewBox="0 0 900 460" role="img" aria-label="Lineage graph"></svg>
+      <div class="banner" id="banner"></div>
+    </div>
+
+    <div class="row2">
+      <div class="card">
+        <h2>How much is still findable afterwards?</h2>
+        <p class="hint">After deleting, we search every store (by id, by content, and in raw vector storage). Share of this patient's items that still leave a trace.</p>
+        <div class="bar"><div class="name">Naive DELETE</div><div class="track"><div class="fill" id="f-naive"></div></div><div class="val" id="v-naive">not run yet</div></div>
+        <div class="bar"><div class="name">Soft delete</div><div class="track"><div class="fill" id="f-soft"></div></div><div class="val" id="v-soft">not run yet</div></div>
+        <div class="bar"><div class="name">Lineage + hard delete</div><div class="track"><div class="fill" id="f-lineage"></div></div><div class="val" id="v-lineage">not run yet</div></div>
+      </div>
+
+      <div class="card hidden" id="cert">
+        <h2>Erasure certificate</h2>
+        <p class="hint">Issued only because every check came back clean.</p>
+        <div class="facts" id="facts"></div>
+        <div class="hashlabel">SHA-256 proof (chained to the previous certificate)</div>
+        <div class="hash" id="hash"></div>
+        <div class="certactions" id="certactions">
+          <button class="btn primary" id="dl-pdf"><b>⬇ Download certificate (PDF)</b><span>Opens the certificate; choose "Save as PDF" in the print window</span></button>
+          <a class="btn" id="dl-html" href="/certificate?download=1"><b>Save as HTML file</b><span>The same certificate as a web page</span></a>
+        </div>
+        <button class="btn" id="tamper" style="max-width:380px"><b>Try to tamper with the audit trail</b><span>Edit one stored check result after the fact</span></button>
+        <div class="chain" id="chain"></div>
+      </div>
+
+      <div class="card" id="adv">
+        <h2>Is it really gone from the disk?</h2>
+        <p class="hint">A DELETE only marks rows as dead; the bytes stay in the database pages until a cleanup. Methods 4 and 5 delete every copy through the lineage but skip or weaken the disk cleanup; method 3 is our engine with VACUUM FULL. After each one we read the raw database pages.</p>
+        <button class="btn" id="adv-logical"><b>4. Lineage, no disk cleanup</b><span>Every copy deleted, no VACUUM</span></button>
+        <button class="btn" id="adv-lazy"><b>5. Lineage + plain VACUUM</b><span>Every copy deleted, normal cleanup only</span></button>
+        <button class="btn" id="adv-full"><b>3. Our engine (lineage + VACUUM FULL)</b><span>Every copy deleted, disk rewritten, bytes checked</span></button>
+        <div id="adv-out" style="margin-top:12px;font-size:14px;line-height:1.6"></div>
+      </div>
+
+      <div class="card" id="sqlcard">
+        <h2>The SQL behind it: find every copy with one recursive query</h2>
+        <p class="hint">The lineage graph is stored in the junction table <code>lineage_edge</code>. A recursive common table expression (WITH RECURSIVE) follows it to any depth, so derived copies of derived copies are found too.</p>
+        <button class="btn" id="sql-run"><b>Run the lineage query for this patient</b><span>Shows the SQL and the rows it returns</span></button>
+        <div id="sql-out" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" id="conc">
+        <h2>Concurrency test: another user has an open transaction</h2>
+        <p class="hint">In PostgreSQL (MVCC) an open transaction keeps old row versions alive, so even VACUUM FULL cannot remove them. Our engine detects this and waits instead of issuing a false certificate.</p>
+        <button class="btn" id="conc-run"><b>Run erasure while another session is open</b><span>Runs it twice on fresh data: without and with the horizon guard</span></button>
+        <div id="conc-out" style="margin-top:12px;font-size:14px;line-height:1.6"></div>
+      </div>
+
+      <div class="card" id="crash">
+        <h2>Crash test: the server crashes in the middle of an erasure</h2>
+        <p class="hint">The engine writes its plan to the database before deleting anything (an intent log, like a DBMS write-ahead log), so it can finish the job after a crash.</p>
+        <button class="btn" id="crash-run"><b>Crash halfway, then recover</b><span>Shows the task table and each item, right after the crash and after recover()</span></button>
+        <div id="crash-out" style="margin-top:12px;font-size:14px;line-height:1.6"></div>
+      </div>
+
+      <div class="card" id="batch">
+        <h2>Deadline-aware cleanup scheduler</h2>
+        <p class="hint">VACUUM FULL is expensive, but the law allows time (e.g. 30 days). We simulate 60 days of erasure requests for 300 patients and compare three cleanup policies: total cleanup time and legal deadlines missed.</p>
+        <button class="btn" id="batch-run"><b>Run the 60-day simulation</b><span>Takes a few seconds</span></button>
+        <div id="batch-out" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" id="research">
+        <h2>Research results (measured on PostgreSQL 16 + pgvector + MongoDB 7)</h2>
+        <p class="hint">From the experiments in the paper; files in <code>results/</code>.</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+          <tr style="text-align:left;border-bottom:1px solid var(--line)"><th style="padding:6px 4px">Method (30 patients)</th><th>Still recoverable</th><th>Name left on disk</th></tr>
+          <tr><td style="padding:5px 4px">Naive DELETE</td><td>100%</td><td>100%</td></tr>
+          <tr><td style="padding:5px 4px">Soft delete</td><td>73%</td><td>100%</td></tr>
+          <tr><td style="padding:5px 4px">Lineage, no disk cleanup</td><td><b>26%</b></td><td>100%</td></tr>
+          <tr><td style="padding:5px 4px">Lineage + plain VACUUM</td><td><b>7–11%</b></td><td>0–3%</td></tr>
+          <tr><td style="padding:5px 4px"><b>Our engine (VACUUM FULL)</b></td><td><b>0%</b></td><td><b>0%</b></td></tr>
+        </table>
+        <ul style="margin:12px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6">
+          <li><b>Logs after a certified erasure:</b> MongoDB journal still held 100% of erased names, PostgreSQL WAL up to 80%; MongoDB data files 0%.</li>
+          <li><b>Repeated runs:</b> 5 random datasets (SQLite) and 3 (real databases): our engine 0.0 ± 0.0% every time.</li>
+          <li><b>Real AI model + real notes:</b> with all-MiniLM-L6-v2 on the Kaggle Medical Transcriptions notes, our engine left 0%. Different patients can get near-identical vectors (cosine up to 0.9968), so the check uses 0.9999.</li>
+          <li><b>Scale:</b> 1,000 and 10,000 patients: 21/21 erasures certified, 0% left; batched cleanup 42–58× cheaper. 100,000-patient store loaded (842,944 items).</li>
+          <li><b>Open transaction:</b> without the guard 5/5 erasures left data; with the guard 5/5 certified clean. <b>Crash recovery:</b> 111/111 crash points correct.</li>
+          <li><b>Deadline-aware batching:</b> 19× less cleanup time than cleaning after every request, 0 missed deadlines.</li>
+        </ul>
+      </div>
+
+      <div class="card" id="dbcard">
+        <h2>Database viewer</h2>
+        <p class="hint" id="dbsrc">Loading…</p>
+        <div class="dbtabs" id="dbtabs"></div>
+        <div class="dbwrap"><table id="dbtable"></table></div>
+        <p class="dbnote" id="dbnote"></p>
+        <button class="btn ghost" id="dbdl" style="max-width:380px">⬇ Download the SQLite database file (.db)</button>
+      </div>
+    </div>
+  </main>
+</div>
+<footer id="foot"></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const STORE = {postgres:{name:"PostgreSQL",color:"#2563eb"}, mongo:{name:"MongoDB",color:"#7c3aed"}, vector:{name:"Vector index",color:"#0891b2"}};
+const W = 300, H = 74, STEP = 90, X_SRC = 20, X_DER = 580, Y0 = 44;
+
+let subject = null, busy = false, els = {}, edgeEls = [];
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const cut = (s, n) => (s && s.length > n) ? s.slice(0, n - 1) + "…" : (s || "");
+const fmtMs = ms => ms < 1 ? ms.toFixed(2) + " ms" : ms < 100 ? ms.toFixed(1) + " ms" : Math.round(ms) + " ms";
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function advRun(btn, fn) {
+  if (busy) return;
+  setBusy(true); showErr("");
+  try { await fn(); } catch (e) { showErr(e.message); } finally { setBusy(false); }
+}
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+async function advBaseline(mode) {
+  const out = $("#adv-out");
+  out.innerHTML = "Running…";
+  const d = await api("/api/v2/baseline", {mode, subject});
+  const ok = d.leaked === 0 && !d.name_in_pages;
+  const label = mode === "logical" ? "Lineage, no disk cleanup" : mode === "lazy" ? "Lineage + plain VACUUM" : "Our engine: lineage + VACUUM FULL";
+  out.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:${ok ? "#ecfdf3" : "#fef3f2"};border:1px solid ${ok ? "#a6f4c5" : "#fecdca"}">
+    <b>${label}</b> on ${esc(d.name)} · ${d.ms.toFixed(0)} ms<br>
+    Normal search (by id or content): <b>${d.found_by_query} of ${d.items}</b> items found${d.found_by_query === 0 ? " — an ordinary audit would say <i>deleted</i>" : ""}.<br>
+    Raw disk check: <b style="color:${d.found_on_disk ? "#b42318" : "#15803d"}">${d.found_on_disk} of ${d.items}</b> items still in the database pages (ghost vectors);
+    patient's name in raw pages: <b style="color:${d.name_in_pages ? "#b42318" : "#15803d"}">${d.name_in_pages ? "YES" : "no"}</b>
+    ${d.name_pages.length ? `<br><span style="color:#667085">found in: ${d.name_pages.map(esc).join(", ")}</span>` : ""}<br>
+    <b>${d.leaked} of ${d.items} items (${Math.round(100 * d.leaked / d.items)}%) still recoverable.</b> ${mode === "full" ? "" : "Compare with method 3 (our engine with VACUUM FULL): 0."}</div>${ok ? cleanHtml(d) : dumpHtml(d.dump)}`;
+}
+function cleanHtml(d) {
+  return `<div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#0f172a;color:#bbf7d0;font-size:13px">
+  <b>Look inside the disk:</b> every raw page of the PostgreSQL tables and the vector index was scanned for
+  "${esc(d.name)}" and for the patient's vector values. <b>Nothing found</b>: the bytes are physically gone.</div>`;
+}
+function dumpHtml(d) {
+  if (!d) return "";
+  return `<div style="margin-top:10px"><b>Look inside the disk:</b> raw bytes of ${esc(d.where)} (offset ${d.offset}). The deleted name is still physically there:
+  <pre style="margin:6px 0 0;padding:10px;background:#0f172a;color:#cbd5e1;border-radius:8px;font-size:12px;line-height:1.5;overflow-x:auto">${
+    d.rows.map(r => `<span style="color:#64748b">${r.offset}</span>  ${r.hex.padEnd(47)}  <span style="${r.hit ? "color:#fca5a5;font-weight:bold" : ""}">${esc(r.text)}</span>`).join("\n")}</pre></div>`;
+}
+async function sqlRun() {
+  const out = $("#sql-out"); out.innerHTML = "Running…";
+  const d = await api("/api/v2/sql", {subject});
+  out.innerHTML = `<pre style="margin:0;padding:10px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:12.5px;line-height:1.5;overflow-x:auto">${esc(d.sql)}</pre>
+    <p style="margin:10px 0 6px;font-size:14px"><b>${d.rows.length} rows</b> from ${d.total_items} items and ${d.total_edges} lineage edges · ${d.ms.toFixed(2)} ms</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;background:#f1f5f9">${["item_id","kind","store","store_ref"].map(h => `<th style="padding:5px 6px">${h}</th>`).join("")}</tr>
+    ${d.rows.map(r => `<tr style="border-top:1px solid #e2e8f0">${r.map((c, i) => `<td style="padding:4px 6px;${i === 1 && c === "derived" ? "color:#7c3aed" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+async function batchRun() {
+  const out = $("#batch-out"); out.innerHTML = "Simulating 60 days…";
+  const d = await api("/api/v2/batching", {});
+  const max = Math.max(...d.rows.map(r => r.seconds));
+  out.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13.5px">
+    <tr style="text-align:left;background:#f1f5f9"><th style="padding:6px">Policy</th><th>Cleanups</th><th style="width:35%">Total cleanup time</th><th>Missed deadlines</th></tr>
+    ${d.rows.map(r => `<tr style="border-top:1px solid #e2e8f0"><td style="padding:6px"><b>${esc(r.policy)}</b></td><td>${r.purges}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div style="height:12px;border-radius:4px;background:${r.policy.includes("ours") ? "#16a34a" : "#94a3b8"};width:${Math.max(2, 85 * r.seconds / max)}%"></div><span style="white-space:nowrap">${r.seconds.toFixed(2)} s</span></div></td>
+      <td style="color:${r.misses ? "#b42318" : "#15803d"};font-weight:bold">${r.misses}</td></tr>`).join("")}</table>
+    <p style="font-size:13.5px;margin:8px 0 0">${d.rows[0].requests} requests over ${d.days} days. Deadline-aware batching is <b>${(d.rows[0].seconds / d.rows[2].seconds).toFixed(0)}× cheaper</b> than cleaning after every request and misses <b>no</b> deadline; a fixed monthly cleanup misses ${d.rows[1].misses}.</p>`;
+}
+
+async function advList(path, el) {
+  el.innerHTML = "<li>Running…</li>";
+  const d = await api(path, {subject});
+  el.innerHTML = d.steps.map(s => `<li>${esc(s.replace(/^\d+\.\s*/, ""))}</li>`).join("") +
+    (d.certified !== undefined ? `<li style="list-style:none;margin-top:6px"><b style="color:${d.certified ? "#15803d" : "#b42318"}">${d.certified ? "✓ Certified clean" : "✗ Not certified"}</b></li>` : "");
+}
+const EV = {
+  tbl: "width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px",
+  th: "text-align:left;padding:5px 8px;background:#f1f5f9;border-bottom:1px solid #e2e8f0;font-weight:600",
+  td: "padding:5px 8px;border-bottom:1px solid #eef2f6",
+  box: ok => `padding:10px 12px;border-radius:10px;margin-top:10px;background:${ok ? "#ecfdf3" : "#fef3f2"};border:1px solid ${ok ? "#a6f4c5" : "#fecdca"}`,
+  yes: (v, bad) => `<b style="color:${(bad ? v : !v) ? "#b42318" : "#15803d"}">`,
+};
+function evTable(cols, rows, rowStyle) {
+  return `<table style="${EV.tbl}"><tr>${cols.map(c => `<th style="${EV.th}">${esc(c)}</th>`).join("")}</tr>${
+    rows.map((r, i) => `<tr style="${rowStyle ? rowStyle(i) : ""}">${r.map(c => `<td style="${EV.td}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function probeTable(p) {
+  return evTable(["Check (stored in verification_probe)", "Run", "Traces found"],
+    p.map(x => [esc(x.probe), x.checks, `<b style="color:${x.traces ? "#b42318" : "#15803d"}">${x.traces}</b>`]));
+}
+function reqLine(r) {
+  return `<code>erasure_request #${esc(r.request_id)}</code> status = <b>${esc(r.status)}</b>`;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const STORE_CLS = {"PostgreSQL": "pg", "MongoDB": "mongo", "Vector index": "vector"};
+let CRASH_DATA = null, CONC_DATA = null, animBusy = false;
+function shortRef(r) {
+  const [c, id] = String(r).split(":");
+  return id && id.length > 8 ? `${c} …${id.slice(-4)}` : r;
+}
+function say(id, html, cls) { const m = $(id); m.className = "an-msg " + (cls || ""); m.innerHTML = html; }
+function badge(id, text, cls) { const b = $(id); b.className = "an-badge " + (cls || ""); b.textContent = text; }
+function probeSum(p, key) { return p.reduce((a, x) => a + x[key], 0); }
+
+/* ------------------------------------------------------------------ crash test */
+function crashTables(d) {
+  const rows = t => t.map(x => [x.task, esc(x.store), esc(x.kind), `<code>${esc(x.ref)}</code>`,
+    `<b style="color:${x.status === "done" ? "#15803d" : "#b54708"}">${esc(x.status)}</b>`,
+    `<b style="color:${x.present ? "#b42318" : "#15803d"}">${x.present ? "STILL THERE" : "gone"}</b>`]);
+  const cols = ["task", "store", "kind", "item", "deletion_task.status", "item in its store"];
+  const risky = d.after_crash.tasks.map(x => x.status !== "done" && !x.present);
+  return `<div style="${EV.box(false)}"><b>Right after the crash</b> · ${reqLine(d.after_crash.request)} · certificates: <b>${d.after_crash.proofs}</b>
+    ${evTable(cols, rows(d.after_crash.tasks), i => risky[i] ? "background:#fffbeb" : "")}</div>
+  <div style="${EV.box(d.certified)}"><b>After recover()</b> · ${reqLine(d.after_recover.request)}
+    ${evTable(cols, rows(d.after_recover.tasks))}${probeTable(d.after_recover.probes)}</div>`;
+}
+async function crashEvidence() {
+  $("#crash-out").innerHTML = "Running the real crash test on the databases…";
+  CRASH_DATA = await api("/api/v2/crash", {subject});
+  await crashAnimate();
+}
+async function crashAnimate() {
+  if (animBusy || !CRASH_DATA) return;
+  animBusy = true;
+  try {
+    const d = CRASH_DATA, T = d.after_crash.tasks, el = $("#crash-out");
+    const groups = {};
+    T.forEach(t => (groups[t.store] = groups[t.store] || []).push(t));
+    el.innerHTML = `<div class="an-wrap" id="cr-wrap">
+      <div class="an-head"><b>Erasing ${esc(d.name)}: ${d.total} items in 3 databases</b>
+        <span class="an-badge" id="cr-status">erasure_request #1 · received</span>
+        <button class="an-replay" id="cr-replay">↻ Replay animation</button></div>
+      <div class="an-msg" id="cr-msg">Starting…</div>
+      <div class="an-grid"><div class="an-stores">${Object.entries(groups).map(([st, ts]) => `<div class="an-store"><h4>${esc(st)}</h4><div class="an-cards">${
+        ts.map(t => `<div class="an-card ${STORE_CLS[st] || "pg"}" id="cr-card-${t.task}"><span class="tag" id="cr-tag-${t.task}"></span><b>${esc(t.kind)} item</b>${esc(shortRef(t.ref))}</div>`).join("")}</div></div>`).join("")}</div>
+        <div class="an-todo"><h4>deletion_task (to-do list)</h4>${
+          T.map(t => `<div class="an-row" id="cr-row-${t.task}"><span class="an-box" id="cr-box-${t.task}"></span>task ${t.task} · ${esc(shortRef(t.ref))}</div>`).join("")}</div></div>
+      <div id="cr-stamp"></div>
+      <div class="an-crash" id="cr-crash"><span>💥 SERVER CRASHED</span></div></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Show the database rows behind this animation (evidence)</summary>${crashTables(d)}</details>`;
+    $("#cr-replay").onclick = () => crashAnimate();
+    const card = i => $("#cr-card-" + i);
+    const tag = (i, t) => { const g = $("#cr-tag-" + i); g.textContent = t; g.classList.add("show"); };
+    const tick = i => { const b = $("#cr-box-" + i); b.classList.add("on"); b.textContent = "✓"; };
+
+    say("#cr-msg", "<b>Step 1 · Save the plan first.</b> Before touching any database, the engine writes one row per item into the <code>deletion_task</code> table: its to-do list (an intent log, like a DBMS write-ahead log).");
+    await sleep(900);
+    for (const t of T) { $("#cr-row-" + t.task).classList.add("show"); await sleep(140); }
+    badge("#cr-status", "erasure_request #1 · running", "run");
+    await sleep(1300);
+
+    say("#cr-msg", "<b>Step 2 · Delete each item in its own database</b> and tick its task in the to-do list…");
+    let deleted = 0;
+    for (const t of T) {
+      if (t.present) continue;
+      card(t.task).classList.add("active"); await sleep(500);
+      card(t.task).classList.remove("active"); card(t.task).classList.add("gone"); deleted++;
+      if (t.status === "done") { tag(t.task, "deleted"); tick(t.task); }
+      else { tag(t.task, "deleted, NOT ticked"); $("#cr-row-" + t.task).classList.add("risky"); }
+      await sleep(450);
+    }
+    $("#cr-wrap").classList.add("an-shake"); $("#cr-crash").classList.add("on");
+    await sleep(1700);
+    $("#cr-crash").classList.remove("on"); $("#cr-wrap").classList.remove("an-shake");
+    const left = T.filter(t => t.present).length, risky = T.filter(t => t.status !== "done" && !t.present);
+    badge("#cr-status", "erasure_request #1 · running · certificates: 0", "bad");
+    say("#cr-msg", `<b>💥 Crash after ${deleted} of ${T.length} deletions.</b> ${deleted} items are gone, <b>${left} are STILL THERE</b>, and no certificate exists: half-erased data.` +
+      (risky.length ? ` The <span style="background:#fef0c7;padding:0 4px;border-radius:4px">yellow task</span> was already deleted in its database, but the crash hit <b>before it was ticked</b>: the dangerous gap between two databases.` : ""), "bad");
+    await sleep(4200);
+
+    say("#cr-msg", "<b>Step 3 · recover()</b> reads the saved to-do list and redoes every task that is not ticked.", "wait");
+    await sleep(1600);
+    for (const t of T) {
+      if (t.status === "done") continue;
+      card(t.task).classList.add("active"); await sleep(550);
+      card(t.task).classList.remove("active");
+      if (!t.present) tag(t.task, "already gone, delete again = harmless");
+      else { card(t.task).classList.add("gone"); tag(t.task, "deleted by recover()"); }
+      tick(t.task); $("#cr-row-" + t.task).classList.remove("risky");
+      await sleep(450);
+    }
+    const p = d.after_recover.probes;
+    badge("#cr-status", "erasure_request #1 · " + d.after_recover.request.status, d.certified ? "ok" : "bad");
+    say("#cr-msg", `<b>Step 4 · Done.</b> All ${T.length} tasks ticked, every item gone. The verifier ran <b>${probeSum(p, "checks")} checks</b> and found <b>${probeSum(p, "traces")} traces</b>.`, d.certified ? "ok" : "bad");
+    $("#cr-stamp").innerHTML = `<span class="an-stamp ${d.certified ? "" : "bad"}" id="cr-st">${d.certified ? "✓ CERTIFIED CLEAN" : "✗ NOT CERTIFIED"}</span>` +
+      (d.after_recover.proof ? ` <code style="color:#667085;margin-left:8px">proof ${esc(d.after_recover.proof.slice(0, 24))}…</code>` : "");
+    await sleep(60); $("#cr-st").classList.add("show");
+  } finally { animBusy = false; }
+}
+
+/* ------------------------------------------------------------------ concurrency test */
+function concTables(d) {
+  const s = d.session[0] || {}, A = d.no_guard, B = d.guard;
+  return `${evTable(["pid", "application", "state", "transaction started at", "holds xid / xmin"],
+      [[esc(s.pid), esc(s.application_name), `<b style="color:#b42318">${esc(s.state)}</b>`, esc(s.open_for), esc(s.xid) + " / " + esc(s.xmin)]])}
+    <div style="${EV.box(false)}"><b>Run 1, without the guard</b> · ${reqLine(A.request)} · certificate: <b>${A.certified ? "yes" : "NO"}</b> · name in raw pages: <b>${A.name_in_pages ? "YES" : "no"}</b>
+      ${probeTable(A.probes)}${A.dump ? dumpHtml(A.dump) : ""}</div>
+    <div style="${EV.box(true)}"><b>Run 2, with the horizon guard</b> · while blocked ${reqLine(B.while_blocked)} → after ${reqLine(B.request)} · name in raw pages: <b>${B.name_in_pages ? "YES" : "no"}</b>
+      ${probeTable(B.probes)}</div>`;
+}
+async function concEvidence() {
+  $("#conc-out").innerHTML = "Running the real test on PostgreSQL: two erasures on fresh data with a live open transaction (about 30–40 s)…";
+  CONC_DATA = await api("/api/v2/horizon", {subject});
+  if (CONC_DATA.error_hint) { $("#conc-out").innerHTML = esc(CONC_DATA.error_hint); return; }
+  await concAnimate();
+}
+function pageHtml(id, label, name, target) {
+  const cells = ["other patient", "other patient", "TARGET", "other patient", "other patient", "other patient"];
+  return `<div class="an-page" id="${id}"><div class="lbl">${label}</div>${cells.map(c => c === "TARGET"
+    ? (target === "none" ? "" : `<div class="an-cell ${target}" id="${id}-t">${esc(name)}</div>`)
+    : `<div class="an-cell">${c}</div>`).join("")}</div>`;
+}
+async function concAnimate() {
+  if (animBusy || !CONC_DATA) return;
+  animBusy = true;
+  try {
+    const d = CONC_DATA, s = d.session[0] || {}, A = d.no_guard, B = d.guard;
+    const hitRow = A.dump ? A.dump.rows.filter(r => r.hit).map(r => r.text).join("") : "";
+    const raw = R => (R.probes.find(x => x.probe.startsWith("Raw")) || {traces: 0}).traces;
+    $("#conc-out").innerHTML = `<div class="an-wrap" id="cc-wrap">
+      <div class="an-head"><b id="cc-title"></b><span class="an-badge" id="cc-status">erasure_request #1</span>
+        <button class="an-replay" id="cc-replay">↻ Replay animation</button></div>
+      <div class="an-msg" id="cc-msg"></div>
+      <div class="an-lanes">
+        <div class="an-lane"><h4>👤 Another user · pid ${esc(s.pid)} (${esc(s.application_name)})</h4>
+          <div class="an-txn" id="cc-txn">no transaction</div>
+          <p style="font-size:12.5px;color:#667085;margin:8px 0 0">Live from <code>pg_stat_activity</code>: state <b>${esc(s.state)}</b>, holds transaction id <b>${esc(s.xid)}</b>. While it is open, PostgreSQL must keep old row versions it might still read.</p></div>
+        <div class="an-lane"><h4>⚙️ Our erasure engine</h4><ul class="an-steps" id="cc-steps"></ul></div>
+      </div>
+      <div class="an-disk"><h4>💾 Raw disk · PostgreSQL table <code>data_subject</code>, 8 KB page</h4>
+        <div class="an-pages"><div id="cc-old"></div><span class="an-arrow an-hidden" id="cc-arr">→ VACUUM FULL →</span><div id="cc-new"></div></div></div>
+      <div id="cc-stamp"></div></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Show the database rows behind this animation (evidence)</summary>${concTables(d)}</details>`;
+    $("#cc-replay").onclick = () => concAnimate();
+    const stepList = labels => { $("#cc-steps").innerHTML = labels.map((l, i) => `<li id="cc-s${i}">${l}</li>`).join(""); };
+    const step = (i, cls) => {
+      document.querySelectorAll("#cc-steps li").forEach((li, j) => { if (j < i && (!li.className || li.className === "now")) li.className = "done"; });
+      $("#cc-s" + i).className = cls || "now";
+    };
+    const txn = (cls, text) => { const t = $("#cc-txn"); t.className = "an-txn " + cls; t.textContent = text; };
+    const stamp = (ok, text, proof) => {
+      $("#cc-stamp").innerHTML = `<span class="an-stamp ${ok ? "" : "bad"}" id="cc-st">${text}</span>` +
+        (proof ? ` <code style="color:#667085;margin-left:8px">proof ${esc(proof.slice(0, 24))}…</code>` : "");
+      setTimeout(() => $("#cc-st").classList.add("show"), 60);
+    };
+
+    for (const guard of [false, true]) {
+      $("#cc-title").innerHTML = guard ? '<span style="color:#05603a">Run 2 of 2 · WITH our horizon guard</span>'
+                                       : '<span style="color:#b42318">Run 1 of 2 · WITHOUT a guard</span>';
+      $("#cc-stamp").innerHTML = ""; $("#cc-new").innerHTML = ""; $("#cc-arr").classList.add("an-hidden");
+      $("#cc-old").innerHTML = pageHtml("cc-op", "current page", d.name, "");
+      stepList(guard
+        ? ["1. DELETE every copy", "2. Horizon guard: check pg_stat_activity", "3. Wait: purge postponed", "4. VACUUM FULL: rewrite into a new page", "5. Scan the raw pages", "6. Certificate"]
+        : ["1. DELETE every copy", "2. VACUUM FULL: rewrite into a new page", "3. Scan the raw pages", "4. Certificate"]);
+      badge("#cc-status", "erasure_request #1 · received");
+      txn("", "no transaction");
+      say("#cc-msg", guard ? "Same situation again, on fresh data, but now our engine uses the <b>horizon guard</b>."
+                           : "Fresh data. Another user opens a transaction and keeps it open…");
+      await sleep(1600);
+      txn("open", `BEGIN · ${s.state || "idle in transaction"} · xid ${s.xid}`);
+      await sleep(1400);
+
+      step(0); badge("#cc-status", "erasure_request #1 · running", "run");
+      $("#cc-op-t").classList.add("dead");
+      say("#cc-msg", `<b>DELETE:</b> no query can find ${esc(d.name)} any more. But under MVCC the row is only <b>marked dead</b>. Its bytes are still in the page.`);
+      await sleep(2600);
+
+      if (!guard) {
+        step(1); $("#cc-arr").classList.remove("an-hidden");
+        $("#cc-new").innerHTML = pageHtml("cc-np", "new page written by VACUUM FULL", d.name, A.name_in_pages ? "dead" : "none");
+        $("#cc-op").style.opacity = .35;
+        say("#cc-msg", A.name_in_pages
+          ? "<b>VACUUM FULL</b> rewrote the table into a new page, but the other user's transaction is still open, so PostgreSQL <b>had to copy the dead row too</b>. The name moved into the new page!"
+          : "<b>VACUUM FULL</b> rewrote the table into a new page.", A.name_in_pages ? "bad" : "");
+        await sleep(3200);
+        step(2);
+        if (A.name_in_pages) $("#cc-np-t").classList.add("hit");
+        say("#cc-msg", `<b>Scan of the raw pages:</b> name found: <b>${A.name_in_pages ? "YES" : "no"}</b>` +
+          (hitRow ? ` <code style="background:#0f172a;color:#fca5a5;padding:2px 6px;border-radius:4px">${esc(hitRow)}</code>` : "") +
+          ` · ghost vectors still on disk: <b>${raw(A)}</b>`, "bad");
+        await sleep(3400);
+        step(3, A.certified ? "ok" : "bad");
+        $("#cc-s3").textContent = A.certified ? "4. Certified" : "4. ✗ Certificate REFUSED";
+        badge("#cc-status", "erasure_request #1 · " + A.request.status, A.certified ? "ok" : "bad");
+        say("#cc-msg", "Our verifier found the leftovers and <b>refused the certificate</b>. A normal system would have said “deleted” here and been wrong. <b>So the engine needs a guard…</b>", "bad");
+        stamp(false, `✗ NOT CERTIFIED · status = ${esc(A.request.status)}`);
+        await sleep(1200);
+        txn("closed", "ROLLBACK · transaction finished");
+        await sleep(4000);
+      } else {
+        step(1);
+        say("#cc-msg", `<b>Horizon guard</b> reads <code>pg_stat_activity</code> and finds pid ${esc(s.pid)} <b>${esc(s.state)}</b>. Running VACUUM FULL now would keep the dead row.`, "wait");
+        await sleep(3000);
+        step(2); badge("#cc-status", `erasure_request #1 · ${B.while_blocked.status} (no certificate yet)`, "run");
+        say("#cc-msg", "⏳ <b>Purge POSTPONED.</b> The data is already hidden from every query, but the engine waits instead of issuing a false certificate.", "wait");
+        await sleep(3000);
+        txn("closed", "COMMIT ✓ · transaction finished");
+        say("#cc-msg", "The other user's transaction ends. Nobody needs the old row any more.", "wait");
+        await sleep(2000);
+        step(3); $("#cc-arr").classList.remove("an-hidden");
+        $("#cc-new").innerHTML = pageHtml("cc-np", "new page written by VACUUM FULL", d.name, B.name_in_pages ? "dead" : "none");
+        $("#cc-op").style.opacity = .35;
+        say("#cc-msg", "<b>VACUUM FULL</b> copies only the live rows into a new page and <b>throws the old page away</b>. The dead row is not copied.", "ok");
+        await sleep(3000);
+        step(4);
+        say("#cc-msg", `<b>Scan of the raw pages:</b> name found: <b>${B.name_in_pages ? "YES" : "no"}</b> · ghost vectors: <b>${raw(B)}</b> · total traces in ${probeSum(B.probes, "checks")} checks: <b>${probeSum(B.probes, "traces")}</b>`, B.certified ? "ok" : "bad");
+        await sleep(2600);
+        step(5, B.certified ? "ok" : "bad");
+        $("#cc-s5").textContent = B.certified ? "6. ✓ Certified" : "6. ✗ Not certified";
+        badge("#cc-status", "erasure_request #1 · " + B.request.status, B.certified ? "ok" : "bad");
+        stamp(B.certified, B.certified ? "✓ CERTIFIED CLEAN" : "✗ NOT CERTIFIED", B.proof);
+      }
+    }
+  } finally { animBusy = false; }
+}
+
+function pageCards() {
+  const byHead = t => [...document.querySelectorAll("main .card")].find(c => (c.querySelector("h2") || {}).innerText?.startsWith(t));
+  return {erase: [$("#graph").closest(".card"), byHead("How much is still"), $("#cert")],
+          disk: [$("#adv"), $("#sqlcard")], tests: [$("#conc"), $("#crash")], sched: [$("#batch")],
+          db: [$("#dbcard")], results: [$("#research")]};
+}
+function showPage(name) {
+  const P = pageCards();
+  Object.entries(P).forEach(([k, cards]) => cards.forEach(c => c && c.classList.toggle("offpage", k !== name)));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.page === name));
+  try { localStorage.setItem("erasure-page", name); } catch (e) {}
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => showPage(t.dataset.page));
+  // the delete buttons on the left always show their result on the Erasure demo tab
+  document.querySelectorAll("aside .btn").forEach(b => b.addEventListener("click", () => showPage("erase"), true));
+  let start = "erase";
+  try { start = localStorage.getItem("erasure-page") || "erase"; } catch (e) {}
+  showPage(start);
+  $("#adv-logical").onclick = () => advRun(null, () => advBaseline("logical"));
+  $("#adv-lazy").onclick = () => advRun(null, () => advBaseline("lazy"));
+  $("#adv-full").onclick = () => advRun(null, () => advBaseline("full"));
+  $("#conc-run").onclick = () => advRun(null, concEvidence);
+  $("#crash-run").onclick = () => advRun(null, crashEvidence);
+  $("#sql-run").onclick = () => advRun(null, sqlRun);
+  $("#batch-run").onclick = () => advRun(null, batchRun);
+});
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function showErr(m) { const e = $("#err"); e.textContent = m; e.classList.toggle("show", !!m); }
+function setBusy(b) { busy = b; document.querySelectorAll(".btn, select").forEach(x => x.disabled = b); }
+
+/* ---------- graph ---------- */
+function renderGraph(nodes, edges) {
+  const svg = $("#graph");
+  svg.innerHTML = "";
+  els = {}; edgeEls = [];
+
+  const src = nodes.filter(n => n.layer === "source");
+  const rank = n => n.owner === "other" ? 3 : n.store === "postgres" ? 0 : 1;
+  src.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+  const srcIdx = {}; src.forEach((n, i) => srcIdx[n.id] = i);
+
+  const typeRank = n => n.store === "vector" ? 0 : n.col === "answer_cache" ? 1 : 2;
+  const der = nodes.filter(n => n.layer === "derived");
+  const key = n => {
+    if (typeRank(n) === 2) return 99;
+    const ps = edges.filter(e => e.to === n.id && srcIdx[e.from] !== undefined && nodes.find(m => m.id === e.from).owner === "this").map(e => srcIdx[e.from]);
+    return ps.length ? Math.min(...ps) : 50;
+  };
+  der.sort((a, b) => key(a) - key(b) || typeRank(a) - typeRank(b) || a.id - b.id);
+
+  const rows = Math.max(src.length, der.length);
+  svg.setAttribute("viewBox", `0 0 900 ${Y0 + rows * STEP + 6}`);
+
+  const defs = el("defs", {}, svg);
+  const mk = el("marker", {id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse"}, defs);
+  el("path", {d: "M0,0 L10,5 L0,10 z", fill: "#94a3b8"}, mk);
+
+  const t1 = el("text", {class: "colhead", x: X_SRC, y: 22}, svg); t1.textContent = "ORIGINAL DATA";
+  const t2 = el("text", {class: "colhead", x: X_DER, y: 22}, svg); t2.textContent = "COPIES MADE FROM IT";
+
+  const pos = {};
+  src.forEach((n, i) => pos[n.id] = {x: X_SRC, y: Y0 + i * STEP});
+  der.forEach((n, i) => pos[n.id] = {x: X_DER, y: Y0 + i * STEP});
+
+  const byId = {}; nodes.forEach(n => byId[n.id] = n);
+  edges.forEach(e => {
+    const a = pos[e.from], b = pos[e.to]; if (!a || !b) return;
+    const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x - 4, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
+    const p = el("path", {class: "edge" + (byId[e.from].owner === "other" ? " ghost" : ""),
+      d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, "marker-end": "url(#arr)"}, svg);
+    edgeEls.push({p, e});
+  });
+
+  nodes.forEach(n => {
+    const s = STORE[n.store], p = pos[n.id];
+    const g = el("g", {class: "node" + (n.owner === "other" ? " ghost" : ""), transform: `translate(${p.x},${p.y})`}, svg);
+    el("rect", {class: "card", width: W, height: H, rx: 11}, g);
+    el("rect", {width: 6, height: H, rx: 3, fill: n.owner === "other" ? "#cbd5e1" : s.color}, g);
+    const b = el("text", {class: "badge", x: 18, y: 18, fill: n.owner === "other" ? "#94a3b8" : s.color}, g); b.textContent = s.name;
+    const a = el("text", {class: "t1", x: 18, y: 37}, g); a.textContent = n.label;
+    const c = el("text", {class: "t2", x: 18, y: 53}, g); c.textContent = cut(n.sub, 44);
+    const st = el("text", {class: "st", x: 18, y: 68}, g);
+    st.textContent = n.owner === "other" ? "not this patient's request" : "● stored";
+    const tt = el("title", {}, g); tt.textContent = n.sub;
+    els[n.id] = {g, st, tt, n};
+  });
+}
+
+function setNode(id, state, reasons) {
+  const o = els[id]; if (!o) return;
+  o.g.classList.remove("working", "clean", "leak");
+  if (state) o.g.classList.add(state);
+  if (state === "working") o.st.textContent = "… deleting";
+  else if (state === "clean") o.st.textContent = "✓ gone, nothing found";
+  else if (state === "leak") {
+    o.st.textContent = "⚠ " + cut(reasons.slice(0, 2).join(" · "), 46);
+    o.tt.textContent = o.n.sub + "\nStill findable: " + reasons.join(", ");
+  } else o.st.textContent = o.n.owner === "other" ? "not this patient's request" : "● stored";
+}
+
+async function animate(order, results) {
+  for (const id of order) {
+    setNode(id, "working");
+    await wait(110);
+    const r = results[id];
+    setNode(id, r.leaked ? "leak" : "clean", r.reasons);
+    await wait(60);
+  }
+  Object.values(els).forEach(o => { if (o.n.owner === "other") o.st.textContent = "✓ untouched"; });
+}
+
+/* ---------- bars, banner, certificate ---------- */
+function setBar(k, s) {
+  const pct = s.total ? Math.round(100 * s.leaked / s.total) : 0;
+  const f = $("#f-" + k);
+  f.style.width = (s.leaked === 0 ? 0 : Math.max(pct, 3)) + "%";
+  $("#v-" + k).innerHTML = s.leaked === 0
+    ? `<b style="color:var(--good)">✓ 0 of ${s.total}</b> items leave a trace · ${fmtMs(s.ms)}`
+    : `<b>${s.leaked} of ${s.total}</b> items leave a trace (${pct}%) · ${fmtMs(s.ms)}`;
+}
+function clearBars() {
+  ["naive", "soft", "lineage"].forEach(k => { $("#f-" + k).style.width = "0"; $("#v-" + k).textContent = "not run yet"; });
+}
+const EXPLAIN = {
+  naive: s => ["bad", `<b>Only the table row was removed.</b> The notes, embeddings, cached answers and summary are all still there — ${s.leaked} of ${s.total} items still leave a trace, yet a normal system would report "deleted".`],
+  soft: s => ["warn", `<b>Better, but not enough.</b> The notes were deleted and the vectors were only <i>marked</i> deleted (their bytes remain). The cached answers and the summary were never found. ${s.leaked} of ${s.total} items still leave a trace.`],
+  lineage: s => s.leaked === 0
+    ? ["good", `<b>Fully erased and proven.</b> The engine followed the lineage to all ${s.total} items, deleted each in its own store, physically removed the vectors, then checked every store. Nothing is left, and a certificate was issued.`]
+    : ["bad", `<b>${s.leaked} traces remain</b> — no certificate was issued.`]
+};
+function banner(k, s) {
+  const [cls, html] = EXPLAIN[k](s), b = $("#banner");
+  b.className = "banner show " + cls; b.innerHTML = html;
+}
+function showCert(c) {
+  $("#cert").classList.remove("hidden");
+  const probeTxt = Object.entries(c.probes).map(([t, [n, bad]]) => `${n} ${t.replace("_", " ")}`).join(", ");
+  const facts = [
+    ["Request", "#" + c.request_id], ["Items erased", c.tasks],
+    ["Checks run", Object.values(c.probes).reduce((a, p) => a + p[0], 0)],
+    ["Traces left", `<b class="${c.residuals ? "no" : "ok"}">${c.residuals}</b>`],
+    ["Within deadline", `<b class="${c.on_time ? "ok" : "no"}">${c.on_time ? "Yes" : "No"}</b>`],
+    ["Name in database now", c.name_after], ["Total time", fmtMs(c.seconds_ms)]
+  ];
+  $("#facts").innerHTML = facts.map(([k, v]) => `<div class="fact"><small>${k}</small>${String(v).startsWith("<b") ? v : "<b>" + v + "</b>"}</div>`).join("");
+  $("#hash").textContent = c.proof || "(no certificate — residual traces found)";
+  $("#hash").title = "Checks: " + probeTxt;
+  $("#chain").className = "chain"; $("#chain").innerHTML = "";
+  $("#tamper").disabled = false;
+  $("#certactions").style.display = c.proof ? "grid" : "none";
+}
+
+/* ---------- database viewer ---------- */
+const STORE_COLOR = {"PostgreSQL": "#2563eb", "MongoDB": "#7c3aed", "Vector index": "#0891b2"};
+let dbData = null, dbTab = "data_item";
+async function loadDb() {
+  try { dbData = await api("/api/db"); renderDb(); } catch (e) { $("#dbsrc").textContent = "Could not load the database: " + e.message; }
+}
+function renderDb() {
+  const d = dbData; if (!d) return;
+  $("#dbsrc").innerHTML = `Live contents of all three stores, read-only. Showing the state <b>${d.label}</b>. Red rows are leftovers or flagged checks.`;
+  if (!d.tables.some(t => t.name === dbTab)) dbTab = d.tables[0].name;
+  $("#dbtabs").innerHTML = d.tables.map(t =>
+    `<button class="dbtab ${t.name === dbTab ? "on" : ""}" data-t="${t.name}"><i style="background:${STORE_COLOR[t.store]}"></i>${t.name}<small>${t.count}</small></button>`).join("");
+  document.querySelectorAll(".dbtab").forEach(b => b.addEventListener("click", () => { dbTab = b.dataset.t; renderDb(); }));
+  const t = d.tables.find(x => x.name === dbTab);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  $("#dbtable").innerHTML = `<tr>${t.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr>` +
+    (t.rows.length ? t.rows.map((r, i) => `<tr class="${t.flags[i] ? "flag" : ""}">${r.map(v => `<td title="${esc(v)}">${v === null ? "NULL" : esc(v)}</td>`).join("")}</tr>`).join("")
+                   : `<tr><td colspan="${t.columns.length}" style="font-family:inherit;color:var(--muted)">(empty: nothing stored here yet)</td></tr>`);
+  $("#dbnote").textContent = `${t.store} · ${t.name} · ${t.count} row${t.count === 1 ? "" : "s"}` + (t.count > t.rows.length ? ` (first ${t.rows.length} shown)` : "");
+  $("#dbdl").style.display = d.downloadable ? "block" : "none";
+}
+
+/* ---------- actions ---------- */
+async function loadLineage() {
+  showErr("");
+  const d = await api("/api/lineage?subject=" + subject);
+  renderGraph(d.nodes, d.edges);
+  $("#banner").className = "banner"; $("#cert").classList.add("hidden");
+}
+async function run(k) {
+  if (busy) return;
+  setBusy(true); showErr("");
+  try {
+    const d = await api("/api/run", {strategy: k, subject});
+    renderGraph(d.nodes, d.edges);
+    $("#banner").className = "banner"; $("#cert").classList.add("hidden");
+    await wait(250);
+    await animate(d.order, d.results);
+    setBar(k, d.summary); banner(k, d.summary);
+    if (d.certificate) showCert(d.certificate);
+    await loadDb();
+  } catch (e) { showErr("Something went wrong: " + e.message); }
+  setBusy(false);
+}
+async function compare() {
+  if (busy) return;
+  setBusy(true); showErr("");
+  try {
+    const d = await api("/api/compare", {subject});
+    clearBars(); await wait(150);
+    for (const k of ["naive", "soft", "lineage"]) { setBar(k, d[k]); await wait(350); }
+  } catch (e) { showErr("Something went wrong: " + e.message); }
+  setBusy(false);
+}
+async function tamper() {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const d = await api("/api/tamper", {});
+    const box = $("#chain"); box.className = "chain show";
+    const ok = d.before.every(x => x.ok), bad = d.after.some(x => !x.ok);
+    box.innerHTML =
+      `<div class="chainrow ${ok ? "ok" : "no"}">${ok ? "✔" : "✘"} Before: certificate chain verifies (${d.before.length} certificate${d.before.length > 1 ? "s" : ""})</div>` +
+      `<div class="chainrow" style="background:#f8fafc;color:#475569">✎ Someone quietly edits stored check result #${d.edited_probe} afterwards…</div>` +
+      `<div class="chainrow ${bad ? "no" : "ok"}">${bad ? "✘ TAMPERING DETECTED — the certificate no longer matches the data" : "✔ Chain still verifies"}</div>`;
+    await loadDb();
+  } catch (e) { showErr(e.message); }
+  setBusy(false);
+  $("#tamper").disabled = true;
+}
+
+async function init() {
+  try {
+    const s = await api("/api/state");
+    $("#pills").innerHTML =
+      `<span class="pill">Relational: <b>${s.backend.relational === "postgres" ? "PostgreSQL" : "SQLite (stand-in for PostgreSQL)"}</b></span>` +
+      `<span class="pill">Documents: <b>${s.backend.documents === "mongodb" ? "MongoDB" : "in-memory (stand-in for MongoDB)"}</b></span>` +
+      `<span class="pill">Vectors: <b>${s.backend.vectors === "pgvector" ? "pgvector (HNSW index)" : "exact-search stand-in for HNSW"}</b></span>` +
+      `<span class="pill"><b>${s.counts.patients}</b> patients · <b>${s.counts.documents}</b> documents · <b>${s.counts.vectors}</b> vectors ${s.dataset === "mtsamples" ? "(real Kaggle notes, made-up patient names)" : "(synthetic)"}</span>`;
+    $("#patient").innerHTML = s.subjects.map(p => `<option value="${p.id}">${p.id}. ${p.name} · ${p.items} items</option>`).join("");
+    $("#dataset").innerHTML = s.datasets.map(d => `<option value="${d.id}" ${d.available ? "" : "disabled"}>${d.name}${d.available ? "" : " (file not found)"}</option>`).join("");
+    $("#dataset").value = s.dataset;
+    const mt = s.datasets.find(d => d.id === "mtsamples");
+    $("#dsnote").textContent = s.dataset === "mtsamples"
+      ? "Real clinical notes from Kaggle. Patient names are made-up pseudonyms (the dataset has no identities)."
+      : (mt.available ? "" : "To use the Kaggle dataset, save it as data/mtsamples.csv and restart the app.");
+    subject = s.default; $("#patient").value = subject;
+    const real = s.dataset === "mtsamples";
+    $("#ptnote").textContent = real ? "Patients are made-up names attached to real, de-identified notes." : "Synthetic hospital patients only.";
+    $("#foot").textContent = (real ? "Notes are from the public Kaggle 'Medical Transcriptions' dataset; patient names are invented. "
+                                   : "All data is synthetic. ") + "Every button runs the same erasure engine as run_demo.py.";
+    await loadLineage();
+    await loadDb();
+  } catch (e) { showErr("Could not reach the demo server: " + e.message); }
+}
+$("#patient").addEventListener("change", async e => { subject = +e.target.value; clearBars(); await loadLineage(); });
+document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => run(b.dataset.s)));
+$("#dataset").addEventListener("change", async e => {
+  if (busy) return;
+  setBusy(true);
+  let err = "";
+  try { await api("/api/dataset", {dataset: e.target.value}); clearBars(); }
+  catch (x) { err = x.message; }
+  await init();                                   // reload patients, graph and viewer for the chosen data
+  if (err) showErr(err);
+  setBusy(false);
+});
+$("#compare").addEventListener("click", compare);
+$("#reset").addEventListener("click", async () => { clearBars(); await api("/api/reset", {}); await loadLineage(); await loadDb(); });
+$("#tamper").addEventListener("click", tamper);
+$("#dl-pdf").addEventListener("click", () => window.open("/certificate?print=1", "_blank"));
+$("#dbdl").addEventListener("click", () => { window.location = "/api/db/download"; });
+init();
+</script>
+</body>
+</html>

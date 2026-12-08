@@ -1,0 +1,3 @@
+patients,items,lineage_edges,documents,vectors,embedder,load_s,embed_s,logical_ms_per_request,name_in_pages_before_purge_%,ghost_vectors_before_purge_%,single_purge_s,batch_purge_s,batch_size,batching_saving_x,name_in_pages_after_%,ghost_vectors_after_%,certified,requests
+1000,8331,5363,4944,2387,minilm,22,16,2590,0,100,13.6,6.4,20,42.5,0,0,21,21
+10000,84603,54770,50464,24139,minilm,169,101,11821,0,100,94.2,32.2,20,58.5,0,0,21,21

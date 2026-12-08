@@ -1,0 +1,4 @@
+patients,items,lineage_edges,documents,vectors,embedder,load_s,pg_MB,mongo_MB,lineage_query_ms,items_per_subject,logical_ms_per_request,name_in_pages_before_purge_%,ghost_vectors_before_purge_%,single_purge_s,batch_purge_s,batch_size,batching_saving_x,name_in_pages_after_%,ghost_vectors_after_%,certified,requests,embed_s
+1000,8331,5363,4944,2387,minilm,22,,,,,2590,0,100,13.6,6.4,20,42.5,0,0,21,21,16
+10000,84603,54770,50464,24139,minilm,169,,,,,11821,0,100,94.2,32.2,20,58.5,0,0,21,21,101
+100000,842944,545736,502435,240509,minilm,619.2950272079979,1071.5381078720093,61.515076637268066,31.25463636355231,8.363636363636363,213208.8945457999,0.0,100.0,702.0637045420008,990.8396442500016,10,7.085543141276058,0.0,0.0,11,11,

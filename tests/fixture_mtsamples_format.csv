@@ -1,0 +1,150 @@
+,description,medical_specialty,sample_name,transcription,keywords
+0,A 50-year-old with numbness in the right hand., Neurology, Numbness In The Right Hand - Consult 0 ,"SUBJECTIVE: This 50-year-old patient presents with ""numbness in the right hand"", worse over 21 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: order imaging, follow up in 7 weeks.","numbness in the right hand, hyperlipidemia"
+1,A 28-year-old with numbness in the right hand., Neurology, Numbness In The Right Hand - Consult 1 ,"SUBJECTIVE: This 28-year-old patient presents with ""numbness in the right hand"", worse over 19 days.
+PAST MEDICAL HISTORY: hypertension.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: physical therapy, follow up in 3 weeks.","numbness in the right hand, hypertension"
+2,A 80-year-old with persistent cough., Gastroenterology, Persistent Cough - Consult 2 ,"SUBJECTIVE: This 80-year-old patient presents with ""persistent cough"", worse over 22 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: physical therapy, follow up in 3 weeks.","persistent cough, hyperlipidemia"
+3,A 39-year-old with persistent cough., Urology, Persistent Cough - Consult 3 ,"SUBJECTIVE: This 39-year-old patient presents with ""persistent cough"", worse over 26 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 3 weeks.","persistent cough, no significant history"
+4,A 25-year-old with shortness of breath., Gastroenterology, Shortness Of Breath - Consult 4 ,"SUBJECTIVE: This 25-year-old patient presents with ""shortness of breath"", worse over 21 days.
+PAST MEDICAL HISTORY: hypertension.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 5 weeks.","shortness of breath, hypertension"
+5,A 74-year-old with low back pain., Gastroenterology, Low Back Pain - Consult 5 ,"SUBJECTIVE: This 74-year-old patient presents with ""low back pain"", worse over 6 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 2 weeks.","low back pain, prior appendectomy"
+6,A 24-year-old with recurrent headaches., Neurology, Recurrent Headaches - Consult 6 ,"SUBJECTIVE: This 24-year-old patient presents with ""recurrent headaches"", worse over 23 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: order imaging, follow up in 8 weeks.","recurrent headaches, no significant history"
+7,A 58-year-old with low back pain., Radiology, Low Back Pain - Consult 7 ,"SUBJECTIVE: This 58-year-old patient presents with ""low back pain"", worse over 13 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: physical therapy, follow up in 6 weeks.","low back pain, hyperlipidemia"
+8,A 72-year-old with numbness in the right hand., Urology, Numbness In The Right Hand - Consult 8 ,"SUBJECTIVE: This 72-year-old patient presents with ""numbness in the right hand"", worse over 2 days.
+PAST MEDICAL HISTORY: type 2 diabetes.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 6 weeks.","numbness in the right hand, type 2 diabetes"
+9,A 40-year-old with difficulty urinating., Radiology, Difficulty Urinating - Consult 9 ,"SUBJECTIVE: This 40-year-old patient presents with ""difficulty urinating"", worse over 5 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 7 weeks.","difficulty urinating, hyperlipidemia"
+10,A 47-year-old with numbness in the right hand., Cardiovascular / Pulmonary, Numbness In The Right Hand - Consult 10 ,"SUBJECTIVE: This 47-year-old patient presents with ""numbness in the right hand"", worse over 4 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 8 weeks.","numbness in the right hand, asthma"
+11,A 81-year-old with left knee pain., Gastroenterology, Left Knee Pain - Consult 11 ,"SUBJECTIVE: This 81-year-old patient presents with ""left knee pain"", worse over 30 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 2 weeks.","left knee pain, asthma"
+12,A 57-year-old with low back pain., Cardiovascular / Pulmonary, Low Back Pain - Consult 12 ,"SUBJECTIVE: This 57-year-old patient presents with ""low back pain"", worse over 21 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 8 weeks.","low back pain, no significant history"
+13,A 25-year-old with low back pain., Neurology, Low Back Pain - Consult 13 ,"SUBJECTIVE: This 25-year-old patient presents with ""low back pain"", worse over 19 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 6 weeks.","low back pain, prior appendectomy"
+14,A 50-year-old with chest pain on exertion., Cardiovascular / Pulmonary, Chest Pain On Exertion - Consult 14 ,"SUBJECTIVE: This 50-year-old patient presents with ""chest pain on exertion"", worse over 5 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 6 weeks.","chest pain on exertion, asthma"
+15,A 24-year-old with abdominal pain., Radiology, Abdominal Pain - Consult 15 ,"SUBJECTIVE: This 24-year-old patient presents with ""abdominal pain"", worse over 10 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 7 weeks.","abdominal pain, no significant history"
+16,A 25-year-old with difficulty urinating., Orthopedic, Difficulty Urinating - Consult 16 ,"SUBJECTIVE: This 25-year-old patient presents with ""difficulty urinating"", worse over 30 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 5 weeks.","difficulty urinating, asthma"
+17,A 78-year-old with persistent cough., Urology, Persistent Cough - Consult 17 ,"SUBJECTIVE: This 78-year-old patient presents with ""persistent cough"", worse over 19 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 6 weeks.","persistent cough, no significant history"
+18,A 84-year-old with shortness of breath., Neurology, Shortness Of Breath - Consult 18 ,"SUBJECTIVE: This 84-year-old patient presents with ""shortness of breath"", worse over 15 days.
+PAST MEDICAL HISTORY: no significant history.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: order imaging, follow up in 6 weeks.","shortness of breath, no significant history"
+19,A 58-year-old with persistent cough., Gastroenterology, Persistent Cough - Consult 19 ,"SUBJECTIVE: This 58-year-old patient presents with ""persistent cough"", worse over 20 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 2 weeks.","persistent cough, asthma"
+20,A 68-year-old with numbness in the right hand., Cardiovascular / Pulmonary, Numbness In The Right Hand - Consult 20 ,"SUBJECTIVE: This 68-year-old patient presents with ""numbness in the right hand"", worse over 22 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: order imaging, follow up in 4 weeks.","numbness in the right hand, hyperlipidemia"
+21,A 79-year-old with difficulty urinating., Radiology, Difficulty Urinating - Consult 21 ,"SUBJECTIVE: This 79-year-old patient presents with ""difficulty urinating"", worse over 24 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 7 weeks.","difficulty urinating, prior appendectomy"
+22,A 82-year-old with chest pain on exertion., Urology, Chest Pain On Exertion - Consult 22 ,"SUBJECTIVE: This 82-year-old patient presents with ""chest pain on exertion"", worse over 2 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 4 weeks.","chest pain on exertion, hyperlipidemia"
+23,A 78-year-old with shortness of breath., Neurology, Shortness Of Breath - Consult 23 ,"SUBJECTIVE: This 78-year-old patient presents with ""shortness of breath"", worse over 7 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 3 weeks.","shortness of breath, hyperlipidemia"
+24,A 60-year-old with difficulty urinating., Neurology, Difficulty Urinating - Consult 24 ,"SUBJECTIVE: This 60-year-old patient presents with ""difficulty urinating"", worse over 27 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 2 weeks.","difficulty urinating, hyperlipidemia"
+25,A 23-year-old with numbness in the right hand., Neurology, Numbness In The Right Hand - Consult 25 ,"SUBJECTIVE: This 23-year-old patient presents with ""numbness in the right hand"", worse over 18 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: order imaging, follow up in 7 weeks.","numbness in the right hand, prior appendectomy"
+26,A 54-year-old with abdominal pain., Urology, Abdominal Pain - Consult 26 ,"SUBJECTIVE: This 54-year-old patient presents with ""abdominal pain"", worse over 15 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: order imaging, follow up in 7 weeks.","abdominal pain, asthma"
+27,A 32-year-old with left knee pain., Neurology, Left Knee Pain - Consult 27 ,"SUBJECTIVE: This 32-year-old patient presents with ""left knee pain"", worse over 23 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 5 weeks.","left knee pain, hyperlipidemia"
+28,A 41-year-old with left knee pain., Radiology, Left Knee Pain - Consult 28 ,"SUBJECTIVE: This 41-year-old patient presents with ""left knee pain"", worse over 16 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: order imaging, follow up in 3 weeks.","left knee pain, asthma"
+29,A 35-year-old with chest pain on exertion., Neurology, Chest Pain On Exertion - Consult 29 ,"SUBJECTIVE: This 35-year-old patient presents with ""chest pain on exertion"", worse over 27 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: order imaging, follow up in 3 weeks.","chest pain on exertion, hyperlipidemia"
+30,A 55-year-old with difficulty urinating., Radiology, Difficulty Urinating - Consult 30 ,"SUBJECTIVE: This 55-year-old patient presents with ""difficulty urinating"", worse over 13 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 3 weeks.","difficulty urinating, prior appendectomy"
+31,A 73-year-old with shortness of breath., Gastroenterology, Shortness Of Breath - Consult 31 ,"SUBJECTIVE: This 73-year-old patient presents with ""shortness of breath"", worse over 13 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: refer to specialist, follow up in 5 weeks.","shortness of breath, hyperlipidemia"
+32,A 57-year-old with low back pain., Cardiovascular / Pulmonary, Low Back Pain - Consult 32 ,"SUBJECTIVE: This 57-year-old patient presents with ""low back pain"", worse over 15 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: physical therapy, follow up in 3 weeks.","low back pain, hyperlipidemia"
+33,A 20-year-old with dizziness., Gastroenterology, Dizziness - Consult 33 ,"SUBJECTIVE: This 20-year-old patient presents with ""dizziness"", worse over 19 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, reduced range of motion.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 3 weeks.","dizziness, hyperlipidemia"
+34,A 24-year-old with dizziness., Neurology, Dizziness - Consult 34 ,"SUBJECTIVE: This 24-year-old patient presents with ""dizziness"", worse over 19 days.
+PAST MEDICAL HISTORY: prior appendectomy.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: lifestyle changes, follow up in 3 weeks.","dizziness, prior appendectomy"
+35,A 28-year-old with numbness in the right hand., Orthopedic, Numbness In The Right Hand - Consult 35 ,"SUBJECTIVE: This 28-year-old patient presents with ""numbness in the right hand"", worse over 3 days.
+PAST MEDICAL HISTORY: asthma.
+EXAMINATION: vitals stable, mild tenderness.
+ASSESSMENT AND PLAN: start medication and recheck, follow up in 8 weeks.","numbness in the right hand, asthma"
+36,Empty note, Neurology, Empty ,,none
+37,A 50-year-old with numbness in the right hand., Neurology, Numbness In The Right Hand - Consult 0 ,"SUBJECTIVE: This 50-year-old patient presents with ""numbness in the right hand"", worse over 21 days.
+PAST MEDICAL HISTORY: hyperlipidemia.
+EXAMINATION: vitals stable, normal findings.
+ASSESSMENT AND PLAN: order imaging, follow up in 7 weeks.","numbness in the right hand, hyperlipidemia"

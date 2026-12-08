@@ -1,0 +1,5 @@
+subject_index,engine,ms
+3,legacy,96.25491700717248
+3,new: log + purge + scan,1192.3721659986768
+7,legacy,128.94525000592694
+7,new: log + purge + scan,1878.4264999994775
