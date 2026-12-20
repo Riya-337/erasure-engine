@@ -18,8 +18,8 @@ On the page you can also:
 - **See the database** in the Database viewer: every PostgreSQL table, the MongoDB collections and the vector index, live. After a soft delete the soft-deleted "ghost" vectors show at the top in red. The button at the bottom downloads the relational data as a SQLite `.db` file you can open in DB Browser for SQLite.
 - Pick any of the 30 patients: each has a different amount of data, so the soft-delete result differs per patient (naive DELETE is always 100% and the lineage engine always 0%).
 - **Disk & SQL tab, "Is it really gone from the disk?"**: run the same raw-page check after three methods:
-  4. lineage without a disk cleanup (the name is shown in a hex dump of the real 8 KB page),
-  5. lineage + plain VACUUM (leaves traces for about half the patients; patient 30 shows 3 of 10 items and the name),
+  4. lineage without a disk cleanup (the name is shown in a hex dump of the real 8 KB page; every patient leaves items and the name behind, e.g. patient 30 shows 3 of 10 items),
+  5. lineage + plain VACUUM (in this demo's SQLite stand-in, VACUUM rewrites the whole file, so nothing is left for any of the 30 patients; on real PostgreSQL plain VACUUM does leave traces: see "Results on PostgreSQL" below and the research table in the demo),
   3. our engine with VACUUM FULL (0 items, nothing found in any raw page).
 - **Concurrency & crash tab** (animated, built from the real result; the database rows are under
   "Show the database rows behind this animation"):
