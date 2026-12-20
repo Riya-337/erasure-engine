@@ -3,7 +3,7 @@
 **When a person asks to be forgotten, is their data really gone?**
 
 [![Tests](https://github.com/Riya-337/erasure-engine/actions/workflows/tests.yml/badge.svg)](https://github.com/Riya-337/erasure-engine/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![PostgreSQL 16 + pgvector](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-336791)
 ![MongoDB 7](https://img.shields.io/badge/MongoDB-7-47A248)
 [![Live demo](https://img.shields.io/badge/live%20demo-onrender-46E3B7)](https://erasure-engine.onrender.com)
@@ -58,7 +58,7 @@ in `eval/` and the CSV files in `results/`; see [docs/DETAILS.md](docs/DETAILS.m
 
 ## Run the demo
 
-Needs Python 3.10+ and numpy. With no configuration the demo uses SQLite and in-memory stand-ins for
+Needs Python 3.11+ and numpy. With no configuration the demo uses SQLite and in-memory stand-ins for
 PostgreSQL, MongoDB and the vector index, so it runs on any laptop:
 
 ```bash

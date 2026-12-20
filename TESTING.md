@@ -6,7 +6,7 @@ Run every command from this folder:
 cd erasure-engine
 ```
 
-Python 3.10+ and these packages are needed (once):
+Python 3.11+ and these packages are needed (once):
 
 ```bash
 pip install psycopg2-binary pymongo numpy
