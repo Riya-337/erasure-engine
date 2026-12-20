@@ -63,6 +63,9 @@ class RelDB:
             # used from the demo server's worker threads, one at a time (app._WORK)
             self.conn = sqlite3.connect(":memory:", check_same_thread=False)
             self.conn.execute("PRAGMA foreign_keys = ON")
+            # Plain SQLite leaves deleted bytes in the file; some Linux builds (e.g. Ubuntu) switch
+            # secure_delete on by default. Pin it OFF so the baselines behave the same everywhere.
+            self.conn.execute("PRAGMA secure_delete = OFF")
 
     # ---- helpers -------------------------------------------------------------
     def _sql(self, sql):
